@@ -16,6 +16,11 @@
 - **Swift compiler warnings**: Enabled by default in Xcode build
 - **Type checking**: `xcodebuild -project PingScanner.xcodeproj -scheme PingScanner -configuration Debug -sdk macosx build`
 
+### Platform-Specific Notes
+- **macOS**: Sandbox disabled for ICMP ping functionality (SimplePingKit requires raw socket access)
+- **iOS/iPadOS**: Keyboard automatically dismissed when Scan button is pressed
+- **Statistics Panel**: Shows active/inactive host counts at bottom of screen when scan results exist
+
 ## Code Style Guidelines
 
 ### Imports
