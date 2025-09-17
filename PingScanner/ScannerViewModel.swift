@@ -1,9 +1,12 @@
 import Foundation
 import Combine
 import SimplePingKit
+import OSLog
 
 @MainActor
 final class ScannerViewModel: ObservableObject {
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "plus.agility.PingScanner", category: "Scanner")
+
     @Published var cidrInput: String = "192.168.1.0/24"
     @Published var isScanning: Bool = false
     @Published var results: [HostScanResult] = []
@@ -35,6 +38,12 @@ final class ScannerViewModel: ObservableObject {
             errorMessage = "No hosts inside this CIDR block"
             return
         }
+
+        // Diagnostic log: announce scan start and number of addresses
+        Self.logger.info("startScan: cidr=\(self.cidrInput, privacy: .public) addresses=\(addresses.count) timeout=\(self.timeout) concurrency=\(self.maxConcurrentPings)")
+        #if DEBUG && os(macOS)
+        print("[DEBUG] startScan: cidr=\(cidrInput) addresses=\(addresses.count) timeout=\(timeout) concurrency=\(maxConcurrentPings)")
+        #endif
 
         results = addresses.map { HostScanResult.pending($0) }
         completedCount = 0
@@ -118,12 +127,23 @@ final class ScannerViewModel: ObservableObject {
             guard !didResume else { return }
             didResume = true
             service?.stop()
+            // Diagnostic: log finishing result
+            Self.logger.info("finishIfNeeded host=\(result.address, privacy: .public) status=\(String(describing: result.status), privacy: .public) latency=\(String(describing: result.latency), privacy: .public)")
+            #if DEBUG && os(macOS)
+            print("[DEBUG] finishIfNeeded host=\(result.address) status=\(result.status) latency=\(String(describing: result.latency))")
+            #endif
             continuation?.resume(returning: result)
         }
 
         return await withTaskCancellationHandler(operation: {
             return await withCheckedContinuation { (cont: CheckedContinuation<HostScanResult, Never>) in
                 continuation = cont
+
+                // Diagnostic: log when starting a ping for this host
+                Self.logger.debug("pingHost start host=\(address, privacy: .public)")
+                #if DEBUG && os(macOS)
+                print("[DEBUG] pingHost start host=\(address)")
+                #endif
 
                 let pingService = PingService()
                 service = pingService
@@ -141,8 +161,14 @@ final class ScannerViewModel: ObservableObject {
                     onStateChange: { state in
                         switch state {
                         case .failed(let error):
+                            let detailed = Self.detailedErrorDescription(from: error)
+                            // Capture detailed error info (including NSError domain/code/userInfo when available)
+                            Self.logger.error("[PingService][StateFailed] host=\(address, privacy: .public) -> \(detailed, privacy: .public)")
+                            #if DEBUG && os(macOS)
+                            print("[DEBUG] [PingService][StateFailed] host=\(address) -> \(detailed)")
+                            #endif
                             Task { @MainActor in
-                                finishIfNeeded(HostScanResult(address: address, status: .error(error.errorDescription), latency: nil))
+                                finishIfNeeded(HostScanResult(address: address, status: .error(detailed), latency: nil))
                             }
                         case .finished:
                             Task { @MainActor in
@@ -163,8 +189,13 @@ final class ScannerViewModel: ObservableObject {
                                 finishIfNeeded(HostScanResult(address: address, status: .unreachable, latency: nil))
                             }
                         case .failed(let error):
+                            let detailed = Self.detailedErrorDescription(from: error)
+                            Self.logger.error("[PingService][EventFailed] host=\(address, privacy: .public) -> \(detailed, privacy: .public)")
+                            #if DEBUG && os(macOS)
+                            print("[DEBUG] [PingService][EventFailed] host=\(address) -> \(detailed)")
+                            #endif
                             Task { @MainActor in
-                                finishIfNeeded(HostScanResult(address: address, status: .error(error.errorDescription), latency: nil))
+                                finishIfNeeded(HostScanResult(address: address, status: .error(detailed), latency: nil))
                             }
                         default:
                             break
@@ -181,5 +212,21 @@ final class ScannerViewModel: ObservableObject {
                 }
             }
         })
+    }
+
+    // New helper: stringify detailed error info (including any NSError info) for logging
+    private static func detailedErrorDescription(from anyError: Any) -> String {
+        let basic = String(describing: anyError)
+        if let nsError = anyError as? NSError {
+            return "\(basic) (NSError domain=\(nsError.domain) code=\(nsError.code) userInfo=\(nsError.userInfo))"
+        }
+        // Try to reflect underlying NSError
+        let mirror = Mirror(reflecting: anyError)
+        if let child = mirror.children.first(where: { $0.label?.lowercased().contains("error") ?? false }) {
+            if let innerNSError = child.value as? NSError {
+                return "\(basic) (underlying NSError domain=\(innerNSError.domain) code=\(innerNSError.code) userInfo=\(innerNSError.userInfo))"
+            }
+        }
+        return basic
     }
 }
