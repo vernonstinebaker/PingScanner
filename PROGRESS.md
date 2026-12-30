@@ -24,3 +24,16 @@
   - macOS unit tests (`-skip-testing:PingScannerUITests`): 1 placeholder test (`example()`) passed in 0.001s.
   - Root `Package.swift`: broken remnant referencing nonexistent `PingCLI` target.
 - Audited existing codebase (9 Swift files) and logged issues in `ISSUES.md` and choices in `DECISIONS.md`.
+
+## 2026-12-30 — Phases 1–3: Modernization, Tests, Icon & 5 QA/Polish Rounds
+
+- Replaced broken `ping-cli` `Package.swift` with pure-Foundation `PingScannerKit` (Swift 6 strict concurrency, zero external dependencies).
+- Fixed CIDR overflow/OOM/syntax/RFC-3021 bugs, added scan-host cap (4,096), pure-Swift `IPv4Address`, `HostStatus`/`HostScanResult`, `ScanSummary`, `ScanConfiguration`, `ScanPreset` + `ScanPreferencesStore`, `ScanEngine`, `ScanResultsQuery`, `ResultExporter` (CSV/JSON), `BuildVersionInfo`, `LocalSubnetCalculator`, and RFC 5737 `GoldenFixtures`.
+- Linked `PingScannerKit` into `PingScanner.xcodeproj` via `xcodeproj` CLI + `xcprojformatter --update`.
+- Upgraded project `SWIFT_VERSION` to `6.0`; wired conditional `Inject Git Version` Run Script phase; set `ENABLE_USER_SCRIPT_SANDBOXING = NO` so the script can read `.git` and update built `Info.plist` only when changed; removed unused `com.apple.security.network.server` entitlement and `#if DEBUG && os(macOS)` auto-scan.
+- Migrated `ScannerViewModel` to `@MainActor @Observable` with generation-guarded cancellation (`activeScanGeneration`), $O(1)$ address indexing, cached `displayedResults`/`summary`, KeyPath `timeoutTenths` binding, and `UserDefaults` persistence.
+- Built adaptive native UI (`NavigationSplitView` on macOS/iPadOS, `NavigationStack` on iPhone), custom geometric App Icon (Light/Dark/Tinted + macOS sizes + `docs/assets/AppIcon-1024.png`), macOS Settings shell (`llmchat-mac-settings-ui`), Add/Edit preset sheet, keyboard shortcuts, and VoiceOver labels.
+- Wrote 22 Swift Testing tests in `PingScannerKitTests` + 6 Swift Testing tests in `PingScannerTests` + 2 XCTest UI suites in `PingScannerUITests`; verified 4 mutation checks (`/31` rule, `maxScanHosts` cap, stable `UUID` preservation, `activeScanGeneration` race guard — all CAUGHT).
+- Completed 5 full QA/polish rounds on the remote desktop Mac (iPhone + iPad Light/Dark, Settings General/Subnets/About, Preset Editor, Scanning, Empty, Error); resolved `ISS-013`–`ISS-041` and curated synthetic screenshots into `docs/screenshots/`.
+- Added `README.md`, MIT `LICENSE`, `.swiftlint.yml`, `.swiftformat`, `Makefile`, `DESIGN.md`, `DECISIONS.md`, `ISSUES.md`, `NEEDS_HUMAN.md`, and `xcode-security-settings.md`.
+- Untracked legacy build/user clutter (`.DS_Store`, `default.profraw`, `xcodebuild-test-output.txt`, `xcuserdata/`, `scripts/open-and-log.zsh`).

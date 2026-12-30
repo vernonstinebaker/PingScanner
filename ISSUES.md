@@ -33,3 +33,20 @@
 | ISS-026 | Medium | Footer Polish | Added subtle bottom hairline on `SummaryFooterBar` separating it cleanly from iOS 26 search pill | Fixed (Round 2) |
 | ISS-029 | Low | Scanning UX | Pending rows lacked an active spinner indicator during scans | Fixed (Round 2) |
 
+## Round 3, Round 4 & Round 5 UI QA Findings (2026-12-30)
+
+| ID | Severity | Area | Summary | Status |
+|---|---|---|---|---|
+| ISS-031 | Medium | iPad Chrome | Sidebar and detail column both showed "Ping Scanner" and duplicated the status filter picker | Fixed (Round 3) |
+| ISS-032 | Low | Visual Craft | Slow reachable host (`89.4 ms`) showed 1 orange signal bar beside a green latency pill | Fixed (Round 3 — latency badge tint matches tier) |
+| ISS-034 | Low | Fixture UX | `--demo-scanning` completed 8/14 rows, hiding pending spinners below the iPhone fold | Fixed (Round 3 — 4/14 completed so spinners appear on screen) |
+| ISS-035 | Low | Wide Footer | Added min–max RTT range readout on regular-width (iPad/macOS) footers | Fixed (Round 3) |
+| ISS-036 | Low | UI Tests | Stale background app briefly hijacked simulator foreground during Round 3 test transition | Fixed (Round 3 — added foreground checks & simulator cleanup) |
+| ISS-038 | High | Versioning | Incremental test run on remote Mac displayed `1.0 (1, unknown)` in About | Verified Fixed (Round 5 clean `build-for-testing` + `test-without-building` rendered `2026.12.30 (2026123005, 46e4e58)`) |
+| ISS-039 | Medium | iOS Settings | `Picker("Default Sort Order", ...)` hid its label inside a `VStack` on iOS | Fixed (Round 4 — explicit label + `.labelsHidden()`) |
+| ISS-040 | Low | Preset Sheet | Add/Edit sheet stretched to full height on iPhone | Fixed (Round 4 — `.presentationDetents([.medium, .large])`) |
+| ISS-041 | Low | Brand Polish | About icon used a plain SF Symbol instead of matching the midnight-slate radar App Icon | Fixed (Round 4) |
+
+## Final Status
+- **Round 5 result:** 0 functional bugs, 0 visual flaws, 2/2 UI tests passed, `2026.12.30 (2026123005, 46e4e58)` verified live inside Settings About.
+
