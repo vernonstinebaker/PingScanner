@@ -76,7 +76,12 @@ struct PresetEditorSheet: View {
             }
         }
         .padding(22)
-        .frame(minWidth: 360)
+        #if os(macOS)
+            .frame(minWidth: 360)
+        #else
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        #endif
     }
 
     private func field(label: String, @ViewBuilder content: () -> some View) -> some View {

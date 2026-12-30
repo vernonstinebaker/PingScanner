@@ -38,10 +38,15 @@ struct GeneralSettingsSection: View {
 
                 SettingsDivider()
 
-                Picker("Default Sort Order", selection: $viewModel.sortOrder) {
-                    ForEach(ScanSortOrder.allCases) { order in
-                        Text(order.label).tag(order)
+                HStack {
+                    Text("Default Sort Order")
+                    Spacer()
+                    Picker("Default Sort Order", selection: $viewModel.sortOrder) {
+                        ForEach(ScanSortOrder.allCases) { order in
+                            Text(order.label).tag(order)
+                        }
                     }
+                    .labelsHidden()
                 }
             }
         }
@@ -145,14 +150,28 @@ struct AboutSettingsSection: View {
         VStack(alignment: .leading, spacing: 16) {
             SettingsSectionCard(label: "APPLICATION") {
                 HStack(spacing: 14) {
-                    Image(systemName: "dot.radiowaves.left.and.right")
-                        .font(.system(size: 28, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .frame(width: 52, height: 52)
-                        .background {
-                            InputSurface(cornerRadius: 12)
-                        }
-                        .accessibilityHidden(true)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color(red: 0.055, green: 0.145, blue: 0.225),
+                                        Color(red: 0.031, green: 0.075, blue: 0.130)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                        Image(systemName: "dot.radiowaves.left.and.right")
+                            .font(.system(size: 26, weight: .semibold))
+                            .foregroundStyle(Color(red: 0.30, green: 0.94, blue: 0.89))
+                    }
+                    .frame(width: 52, height: 52)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                    }
+                    .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("PingScanner")

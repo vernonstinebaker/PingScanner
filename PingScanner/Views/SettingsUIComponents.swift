@@ -211,7 +211,7 @@ struct StyledSettingsTextField: View {
     let placeholder: String
 
     var body: some View {
-        TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(.tertiary))
+        TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(.secondary.opacity(0.75)))
             .textFieldStyle(.plain)
             .font(.system(size: 13))
             .padding(.horizontal, 12)
