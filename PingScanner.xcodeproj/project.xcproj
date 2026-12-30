@@ -12,14 +12,14 @@
   },
   "packages": [
     {
+      "kind": "local",
+      "path": ".",
+    }, {
       "kind": "remote",
-      "repository": "http://orangepi:3000/vds/SimplePingKit.git",
+      "repository": "https://github.com/vernonstinebaker/SimplePingKit.git",
       "version": {
         "up-to-next-major-version": "1.0.0",
       },
-    }, {
-      "kind": "local",
-      "path": ".",
     },
   ],
   "files": [
