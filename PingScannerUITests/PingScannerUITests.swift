@@ -10,6 +10,7 @@ final class PingScannerUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--demo-fixtures"]
         app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
 
         let list = app.descendants(matching: .any)["results.list"]
         XCTAssertTrue(list.waitForExistence(timeout: 5), "Results list should appear in demo fixtures mode")
@@ -17,14 +18,15 @@ final class PingScannerUITests: XCTestCase {
         let footer = app.descendants(matching: .any)["summary.footer"]
         XCTAssertTrue(footer.waitForExistence(timeout: 5), "Summary footer should appear when results exist")
 
-        let populatedScreenshot = XCTAttachment(screenshot: app.screenshot())
-        populatedScreenshot.name = "01-populated"
-        populatedScreenshot.lifetime = .keepAlways
-        add(populatedScreenshot)
+        capture("01-populated", from: app)
 
         let settingsButton = app.buttons["toolbar.settings"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5), "Settings button should be visible in toolbar")
         settingsButton.tap()
+
+        let navTitle = app.navigationBars["Settings"]
+        XCTAssertTrue(navTitle.waitForExistence(timeout: 5), "Settings sheet should open")
+        capture("02a-settings-general", from: app)
 
         let subnetsSegment = app.buttons["Saved Subnets"]
         if subnetsSegment.waitForExistence(timeout: 3) {
@@ -32,51 +34,55 @@ final class PingScannerUITests: XCTestCase {
         }
         let addSubnet = app.buttons["settings.addSubnet"]
         XCTAssertTrue(addSubnet.waitForExistence(timeout: 5), "Add Subnet button should exist")
+        capture("02b-settings-subnets", from: app)
 
-        let settingsShot = XCTAttachment(screenshot: app.screenshot())
-        settingsShot.name = "02-settings-subnets"
-        settingsShot.lifetime = .keepAlways
-        add(settingsShot)
+        addSubnet.tap()
+        let saveButton = app.buttons["preset.saveButton"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Preset editor sheet should open")
+        capture("02c-preset-editor", from: app)
+        let cancelButton = app.buttons["Cancel"]
+        if cancelButton.exists { cancelButton.tap() }
 
         let aboutSegment = app.buttons["About"]
-        if aboutSegment.waitForExistence(timeout: 3) {
-            aboutSegment.tap()
-            let versionLabel = app.descendants(matching: .any)["about.version"]
-            XCTAssertTrue(versionLabel.waitForExistence(timeout: 3), "About version label should exist")
-            let aboutShot = XCTAttachment(screenshot: app.screenshot())
-            aboutShot.name = "02b-settings-about"
-            aboutShot.lifetime = .keepAlways
-            add(aboutShot)
-        }
+        XCTAssertTrue(aboutSegment.waitForExistence(timeout: 3), "About segment should exist")
+        aboutSegment.tap()
+        let versionLabel = app.descendants(matching: .any)["about.version"]
+        XCTAssertTrue(versionLabel.waitForExistence(timeout: 3), "About version label should exist")
+        capture("02d-settings-about", from: app)
 
-        let doneButton = app.buttons["Done"]
-        if doneButton.exists { doneButton.tap() }
+        let doneButton = app.navigationBars["Settings"].buttons["Done"]
+        if doneButton.exists && doneButton.isHittable {
+            doneButton.tap()
+        }
     }
 
     @MainActor
-    func testEmptyAndErrorStates() throws {
+    func testFilterNoMatchEmptyAndErrorStates() throws {
         let emptyApp = XCUIApplication()
         emptyApp.launchArguments = ["--demo-empty"]
         emptyApp.launch()
+        XCTAssertTrue(emptyApp.wait(for: .runningForeground, timeout: 5))
 
         let scanButton = emptyApp.buttons["scanner.scanButton"]
         XCTAssertTrue(scanButton.waitForExistence(timeout: 5), "Scan button should appear in empty state")
-
-        let emptyShot = XCTAttachment(screenshot: emptyApp.screenshot())
-        emptyShot.name = "03-empty"
-        emptyShot.lifetime = .keepAlways
-        add(emptyShot)
+        capture("03-empty", from: emptyApp)
 
         let errorApp = XCUIApplication()
         errorApp.launchArguments = ["--demo-error"]
         errorApp.launch()
+        XCTAssertTrue(errorApp.wait(for: .runningForeground, timeout: 5))
 
         let errorBanner = errorApp.descendants(matching: .any)["scanner.errorBanner"]
         XCTAssertTrue(errorBanner.waitForExistence(timeout: 5), "Error banner should appear for oversized CIDR")
+        capture("04-error", from: errorApp)
+    }
 
-        let errorShot = XCTAttachment(screenshot: errorApp.screenshot())
-        errorShot.name = "04-error"
-        errorShot.lifetime = .keepAlways
-        add(errorShot)
+    @MainActor
+    private func capture(_ name: String, from app: XCUIApplication) {
+        sleep(1)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }

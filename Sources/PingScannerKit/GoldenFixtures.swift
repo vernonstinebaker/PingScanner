@@ -48,7 +48,7 @@ public enum GoldenFixtures {
     public static func scanningResults() -> [HostScanResult] {
         let base = sampleResults()
         return base.enumerated().map { index, result in
-            if index >= 8 {
+            if index >= 4 {
                 return result.updating(status: .pending, latency: nil)
             }
             return result

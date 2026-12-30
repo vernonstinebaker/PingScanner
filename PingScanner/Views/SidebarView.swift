@@ -71,7 +71,7 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-        .navigationTitle("Ping Scanner")
+        .navigationTitle("PingScanner")
     }
 
     private func count(for filter: ScanStatusFilter) -> Int {

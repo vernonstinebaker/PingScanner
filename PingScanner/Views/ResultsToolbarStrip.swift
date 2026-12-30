@@ -3,32 +3,30 @@ import SwiftUI
 
 struct ResultsToolbarStrip: View {
     @Bindable var viewModel: ScannerViewModel
+    var showsStatusPicker = true
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         if horizontalSizeClass == .compact {
             HStack(spacing: 8) {
-                filterPicker
+                if showsStatusPicker {
+                    filterPicker
+                }
                 sortMenu
             }
         } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
+            HStack(spacing: 12) {
+                if showsStatusPicker {
                     filterPicker
-                    Spacer(minLength: 8)
-                    noResponseToggle
-                    sortMenu
-                    countLabel
+                } else {
+                    Text(viewModel.statusFilter.label)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    filterPicker
-                    HStack(spacing: 12) {
-                        noResponseToggle
-                        Spacer(minLength: 0)
-                        sortMenu
-                        countLabel
-                    }
-                }
+                Spacer(minLength: 8)
+                noResponseToggle
+                sortMenu
+                countLabel
             }
         }
     }
@@ -47,7 +45,7 @@ struct ResultsToolbarStrip: View {
     }
 
     private var noResponseToggle: some View {
-        Toggle("No response", isOn: $viewModel.showNoResponseHosts)
+        Toggle("Show no response", isOn: $viewModel.showNoResponseHosts)
             .toggleStyle(.switch)
         #if os(macOS)
             .controlSize(.small)
@@ -72,7 +70,12 @@ struct ResultsToolbarStrip: View {
         } label: {
             if horizontalSizeClass == .compact {
                 Image(systemName: "arrow.up.arrow.down")
-                    .font(.subheadline.weight(.medium))
+                    .font(.caption.weight(.semibold))
+                    .frame(width: 28, height: 28)
+                    .background {
+                        Circle()
+                            .fill(Color.primary.opacity(0.06))
+                    }
             } else {
                 Label(viewModel.sortOrder.label, systemImage: "arrow.up.arrow.down")
                     .font(.caption.weight(.medium))

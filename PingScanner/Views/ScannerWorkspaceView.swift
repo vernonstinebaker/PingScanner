@@ -16,7 +16,7 @@ struct ScannerWorkspaceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 ScanControlHeader(
                     viewModel: viewModel,
                     isCIDRFocused: $isCIDRFocused,
@@ -24,7 +24,10 @@ struct ScannerWorkspaceView: View {
                 )
 
                 if !viewModel.results.isEmpty {
-                    ResultsToolbarStrip(viewModel: viewModel)
+                    ResultsToolbarStrip(
+                        viewModel: viewModel,
+                        showsStatusPicker: horizontalSizeClass != .regular
+                    )
                 }
             }
             .padding(.horizontal, 16)
@@ -44,13 +47,20 @@ struct ScannerWorkspaceView: View {
             }
         }
         .modifier(ConditionalSearchableModifier(isEnabled: !viewModel.results.isEmpty, text: $viewModel.searchQuery))
-        .navigationTitle("Ping Scanner")
+        .navigationTitle(workspaceTitle)
         #if os(iOS)
             .navigationBarTitleDisplayMode(horizontalSizeClass == .compact ? .inline : .automatic)
         #endif
             .toolbar {
                 toolbarContent
             }
+    }
+
+    private var workspaceTitle: String {
+        if horizontalSizeClass == .regular {
+            return viewModel.results.isEmpty ? "Network Scanner" : viewModel.cidrInput
+        }
+        return "Ping Scanner"
     }
 
     @ToolbarContentBuilder

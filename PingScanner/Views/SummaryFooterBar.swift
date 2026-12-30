@@ -4,6 +4,7 @@ import SwiftUI
 struct SummaryFooterBar: View {
     let summary: ScanSummary
     let isScanning: Bool
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -50,6 +51,20 @@ struct SummaryFooterBar: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Average round-trip latency")
                 .accessibilityValue(summary.formattedAverageLatency)
+
+                if let minRTT = summary.minLatency, let maxRTT = summary.maxLatency, horizontalSizeClass == .regular {
+                    HStack(spacing: 6) {
+                        Text("Range")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                        Text("\(HostStatus.formatLatency(minRTT)) – \(HostStatus.formatLatency(maxRTT))")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.primary)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Round-trip latency range")
+                    .accessibilityValue("\(HostStatus.formatLatency(minRTT)) to \(HostStatus.formatLatency(maxRTT))")
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 11)

@@ -64,18 +64,28 @@ struct HostResultRow: View {
                 .padding(.vertical, 3)
                 .background {
                     Capsule()
-                        .fill(statusColor.opacity(result.status.isPending ? 0.08 : 0.12))
+                        .fill(badgeTint.opacity(result.status.isPending ? 0.08 : 0.13))
                 }
         }
     }
 
+    private var badgeTint: Color {
+        if case let .reachable(latency) = result.status {
+            let ms = latency * 1000
+            if ms < 15 { return .green }
+            if ms < 50 { return .teal }
+            return .orange
+        }
+        return statusColor
+    }
+
     private var badgeForeground: Color {
         switch result.status {
-        case .reachable, .error:
+        case .reachable:
+            badgeTint
+        case .error:
             statusColor
-        case .unreachable:
-            .secondary
-        case .pending, .cancelled:
+        case .unreachable, .pending, .cancelled:
             .secondary
         }
     }
