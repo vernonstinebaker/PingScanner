@@ -7,14 +7,14 @@ This file is the single source of truth for fleet modernization and remediation 
 
 | Field | Value |
 |---|---|
-| Status | `in_progress` |
-| Current phase | Phase 4: Release Deploy & Visibility-Compliant Publishing |
-| Next step | Commit curated screenshots, build/deploy Release macOS + iOS, push Gitea, create GitHub mirror, update portfolio |
-| Last verified commit | `46e4e58` |
-| Build/Test gate | `swift test` (22/22); macOS unit tests (6/6); iOS UI tests (2/2 on remote Mac); `swiftlint --strict` (0); `swiftformat --lint` (0) |
-| Last verification | 2026-12-30 — Round 5 clean UI test pass + `2026.12.30 (2026123005, 46e4e58)` rendered in About + Release macOS/iOS builds & seals OK |
-| Files currently dirty | `docs/screenshots/*`, `ISSUES.md`, `PROGRESS.md`, `PLAN.md` |
-| Blockers | None (`SimplePingKit` public mirror noted in `NEEDS_HUMAN.md`) |
+| Status | `done` |
+| Current phase | Phase 4: Published & Portfolio Updated |
+| Next step | Optional human follow-ups in `NEEDS_HUMAN.md` (mirror `SimplePingKit`, live LAN ICMP check, install on offline iPad mini) |
+| Last verified commit | `e7b5d1f` |
+| Build/Test gate | `swift test` (22/22); macOS unit tests (6/6); iOS UI tests (2/2 on remote Mac); `swiftlint --strict` (0); `swiftformat --lint` (0); Release macOS/iOS builds & seals OK |
+| Last verification | 2026-12-30 — Released to `/Applications/PingScanner.app` + connected iPad Pro & paired iPhone; Gitea & GitHub mirror synced at `e7b5d1f` |
+| Files currently dirty | Final ledger update pending commit |
+| Blockers | None (`NEEDS_HUMAN.md` lists optional external follow-ups) |
 
 **Status values:** `not_started` · `in_progress` · `blocked` · `phase_complete` · `done`.
 
@@ -55,7 +55,7 @@ This file is the single source of truth for fleet modernization and remediation 
 - [x] Keep `README.md`, `DESIGN.md` (if UI app), `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
 
 ### Phase 4: Visibility-Compliant Publishing
-- [ ] Push `main` to Gitea (`orangepi`) source of truth
-- [ ] Create/verify public GitHub push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`) and confirm matching HEAD
-- [ ] Update `~/Programming/Websites/portfolio` (`index.html`, `projects/`, `assets/`, `data/stats-config.json`, `data/stats.js`) following `portfolio/AGENTS.md` and `portfolio/PLAN.md`
+- [x] Push `main` to Gitea (`orangepi`) source of truth
+- [x] Create/verify public GitHub push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`) and confirm matching HEAD
+- [x] Update `~/Programming/Websites/portfolio` (`index.html`, `projects/`, `assets/`, `data/stats-config.json`, `data/stats.js`) following `portfolio/AGENTS.md` and `portfolio/PLAN.md`
 <!-- FLEET-MODERNIZATION-CHECKLIST-END -->

@@ -37,3 +37,14 @@
 - Completed 5 full QA/polish rounds on the remote desktop Mac (iPhone + iPad Light/Dark, Settings General/Subnets/About, Preset Editor, Scanning, Empty, Error); resolved `ISS-013`–`ISS-041` and curated synthetic screenshots into `docs/screenshots/`.
 - Added `README.md`, MIT `LICENSE`, `.swiftlint.yml`, `.swiftformat`, `Makefile`, `DESIGN.md`, `DECISIONS.md`, `ISSUES.md`, `NEEDS_HUMAN.md`, and `xcode-security-settings.md`.
 - Untracked legacy build/user clutter (`.DS_Store`, `default.profraw`, `xcodebuild-test-output.txt`, `xcuserdata/`, `scripts/open-and-log.zsh`).
+
+## 2026-12-30 — Phase 4: Release Deployment, Mirror & Portfolio
+
+- Built Release macOS and iOS (`generic/platform=iOS`) from `e7b5d1f` with `-allowProvisioningUpdates`:
+  - Version stamp verified on both bundles: `2026.12.30 (2026123006, e7b5d1f)`.
+  - `codesign --verify --deep --strict`: OK on both bundles and after `ditto` deploy to `/Applications/PingScanner.app`.
+  - Installed Release `.app` onto connected physical iPad Pro and paired physical iPhone via `xcrun devicectl device install app`; third physical iPad mini was unreachable (`CoreDeviceError 1011`, noted in `NEEDS_HUMAN.md`).
+- Full git history secret scan returned zero matches.
+- Pushed `main` to Gitea (`vds/PingScanner`) at `e7b5d1f`.
+- Created public GitHub mirror `vernonstinebaker/PingScanner` and configured Gitea push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`, `last_error: ""`); verified exact HEAD match (`e7b5d1f8fbd99dc9220e7aa1ebaf486334b2e502`).
+- Added **PingScanner** to the public portfolio (`index.html`, `projects/pingscanner.html`, `assets/pingscanner-*`, `data/stats-config.json`, `data/stats.js`).
