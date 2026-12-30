@@ -52,12 +52,18 @@ struct SummaryFooterBar: View {
                 .accessibilityValue(summary.formattedAverageLatency)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.vertical, 11)
         }
+        .frame(maxWidth: .infinity)
         .background(.regularMaterial)
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(Color.primary.opacity(0.08))
+                .frame(height: 1)
+        }
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(Color.primary.opacity(0.06))
                 .frame(height: 1)
         }
         .accessibilityIdentifier("summary.footer")

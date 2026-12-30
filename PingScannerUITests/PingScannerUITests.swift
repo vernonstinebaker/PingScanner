@@ -23,21 +23,34 @@ final class PingScannerUITests: XCTestCase {
         add(populatedScreenshot)
 
         let settingsButton = app.buttons["toolbar.settings"]
-        if settingsButton.exists {
-            settingsButton.tap()
-            let addSubnet = app.buttons["settings.addSubnet"]
-            if !addSubnet.exists {
-                let subnetsSegment = app.buttons["Saved Subnets"]
-                if subnetsSegment.exists { subnetsSegment.tap() }
-            }
-            let settingsShot = XCTAttachment(screenshot: app.screenshot())
-            settingsShot.name = "02-settings"
-            settingsShot.lifetime = .keepAlways
-            add(settingsShot)
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 5), "Settings button should be visible in toolbar")
+        settingsButton.tap()
 
-            let doneButton = app.buttons["Done"]
-            if doneButton.exists { doneButton.tap() }
+        let subnetsSegment = app.buttons["Saved Subnets"]
+        if subnetsSegment.waitForExistence(timeout: 3) {
+            subnetsSegment.tap()
         }
+        let addSubnet = app.buttons["settings.addSubnet"]
+        XCTAssertTrue(addSubnet.waitForExistence(timeout: 5), "Add Subnet button should exist")
+
+        let settingsShot = XCTAttachment(screenshot: app.screenshot())
+        settingsShot.name = "02-settings-subnets"
+        settingsShot.lifetime = .keepAlways
+        add(settingsShot)
+
+        let aboutSegment = app.buttons["About"]
+        if aboutSegment.waitForExistence(timeout: 3) {
+            aboutSegment.tap()
+            let versionLabel = app.descendants(matching: .any)["about.version"]
+            XCTAssertTrue(versionLabel.waitForExistence(timeout: 3), "About version label should exist")
+            let aboutShot = XCTAttachment(screenshot: app.screenshot())
+            aboutShot.name = "02b-settings-about"
+            aboutShot.lifetime = .keepAlways
+            add(aboutShot)
+        }
+
+        let doneButton = app.buttons["Done"]
+        if doneButton.exists { doneButton.tap() }
     }
 
     @MainActor
@@ -46,8 +59,8 @@ final class PingScannerUITests: XCTestCase {
         emptyApp.launchArguments = ["--demo-empty"]
         emptyApp.launch()
 
-        let startButton = emptyApp.buttons["empty.startScan"]
-        XCTAssertTrue(startButton.waitForExistence(timeout: 5), "Empty state Start Scan button should appear")
+        let scanButton = emptyApp.buttons["scanner.scanButton"]
+        XCTAssertTrue(scanButton.waitForExistence(timeout: 5), "Scan button should appear in empty state")
 
         let emptyShot = XCTAttachment(screenshot: emptyApp.screenshot())
         emptyShot.name = "03-empty"

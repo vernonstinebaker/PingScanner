@@ -15,4 +15,21 @@
 | ISS-009 | Medium | Features / Craft | Missing App Icon, Light/Dark polish, empty/error/no-match states, search/filter/sort, CSV/JSON export, saved subnet presets, Detect Local Subnet, macOS Settings window (`llmchat-mac-settings-ui`), keyboard shortcuts, VoiceOver labels, and About version stamp | Open (Phase 3) |
 | ISS-010 | Medium | Fleet Compliance | Missing `Inject Git Version` build phase, `README.md`, MIT `LICENSE`, `.swiftlint.yml`, `.swiftformat`, `Makefile`, `DESIGN.md` | Open (Phase 1–3) |
 | ISS-011 | Low | Cleanup | `scripts/open-and-log.zsh` contains Swift source code instead of a shell script | Open (Phase 1) |
-| ISS-012 | Low | Entitlements | `PingScanner.entitlements` enables unused `com.apple.security.network.server` | Open (Phase 1) |
+## Round 1 & Round 2 UI QA Findings (2026-12-30)
+
+| ID | Severity | Area | Summary | Status |
+|---|---|---|---|---|
+| ISS-013 | Critical | iOS Layout | `.frame(minWidth: 640, minHeight: 480)` in `PingScannerApp` was applied on iOS, clipping 100pt off each side on iPhone | Fixed (Round 1) |
+| ISS-014 | High | iOS Empty UX | `.searchable` showed an idle bottom search pill on the empty first-launch screen | Fixed (Round 1) |
+| ISS-015 | Medium | iOS Layout | Vertically stacked steppers had ragged trailing edges | Fixed (Round 1) |
+| ISS-016 | Medium | iOS Layout | Compact CIDR + actions row crowded phone widths | Fixed (Round 1) |
+| ISS-017 | Medium | Visual Craft | Empty state radar glyph looked flat gray instead of subtle teal beacon halo | Fixed (Round 1) |
+| ISS-018 | Medium | Visual Craft | Preset chips clipped horizontally (`203.0.113.`) on iPhone | Fixed (Round 2) |
+| ISS-019 | Low | Visual Craft | `No response` toggle used `.controlSize(.small)` on iOS | Fixed (Round 1) |
+| ISS-021 | High | iOS Bug | `.toolbar` attached outside `NavigationStack` caused Settings, Export, and Clear buttons to vanish on iPhone | Fixed (Round 2) |
+| ISS-022 | High | Dark Contrast | White text on luminous Dark-mode cyan `#2BD4CC` primary button failed contrast target | Fixed (Round 2 — deep slate ink in Dark mode) |
+| ISS-024 | Medium | UX Clarity | Empty state repeated competing `Start Scan` and `Detect Subnet` CTAs below the scan card | Fixed (Round 2 — clean preset list cards) |
+| ISS-025 | Medium | iOS Density | Large title + always-visible steppers + redundant `No response` switch consumed ~50% height (only 5 rows visible) | Fixed (Round 2 — inline title, collapsible tuning pill, single filter row) |
+| ISS-026 | Medium | Footer Polish | Added subtle bottom hairline on `SummaryFooterBar` separating it cleanly from iOS 26 search pill | Fixed (Round 2) |
+| ISS-029 | Low | Scanning UX | Pending rows lacked an active spinner indicator during scans | Fixed (Round 2) |
+

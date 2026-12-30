@@ -9,11 +9,18 @@ struct HostResultRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: result.status.systemImageName)
-                .font(.body.weight(.medium))
-                .foregroundStyle(statusColor)
-                .frame(width: 22)
-                .accessibilityHidden(true)
+            if isScanning, result.status.isPending {
+                ProgressView()
+                    .controlSize(.small)
+                    .frame(width: 22)
+                    .accessibilityHidden(true)
+            } else {
+                Image(systemName: result.status.systemImageName)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(statusColor)
+                    .frame(width: 22)
+                    .accessibilityHidden(true)
+            }
 
             Text(result.address)
                 .font(.body.monospaced())

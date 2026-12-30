@@ -3,23 +3,31 @@ import SwiftUI
 
 struct ResultsToolbarStrip: View {
     @Bindable var viewModel: ScannerViewModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
+        if horizontalSizeClass == .compact {
+            HStack(spacing: 8) {
                 filterPicker
-                Spacer(minLength: 8)
-                noResponseToggle
                 sortMenu
-                countLabel
             }
-            VStack(alignment: .leading, spacing: 8) {
-                filterPicker
+        } else {
+            ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
+                    filterPicker
+                    Spacer(minLength: 8)
                     noResponseToggle
-                    Spacer(minLength: 0)
                     sortMenu
                     countLabel
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    filterPicker
+                    HStack(spacing: 12) {
+                        noResponseToggle
+                        Spacer(minLength: 0)
+                        sortMenu
+                        countLabel
+                    }
                 }
             }
         }
@@ -57,12 +65,21 @@ struct ResultsToolbarStrip: View {
                     Text(order.label).tag(order)
                 }
             }
+            if horizontalSizeClass == .compact {
+                Divider()
+                Toggle("Show “No response”", isOn: $viewModel.showNoResponseHosts)
+            }
         } label: {
-            Label(viewModel.sortOrder.label, systemImage: "arrow.up.arrow.down")
-                .font(.caption.weight(.medium))
+            if horizontalSizeClass == .compact {
+                Image(systemName: "arrow.up.arrow.down")
+                    .font(.subheadline.weight(.medium))
+            } else {
+                Label(viewModel.sortOrder.label, systemImage: "arrow.up.arrow.down")
+                    .font(.caption.weight(.medium))
+            }
         }
         .fixedSize()
-        .accessibilityLabel("Sort results")
+        .accessibilityLabel("Sort and filter options")
         .accessibilityIdentifier("results.sortMenu")
     }
 

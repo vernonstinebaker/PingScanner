@@ -174,15 +174,19 @@ struct TagBadge: View {
 
 struct SettingsButtonStyle: ButtonStyle {
     let isPrimary: Bool
+    @Environment(\.colorScheme) private var colorScheme
 
     init(isPrimary: Bool = false) {
         self.isPrimary = isPrimary
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(isPrimary ? Color.white : Color.primary)
+        let primaryForeground: Color = colorScheme == .dark
+            ? Color(red: 0.02, green: 0.11, blue: 0.13)
+            : .white
+        return configuration.label
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(isPrimary ? primaryForeground : Color.primary)
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
             .background {

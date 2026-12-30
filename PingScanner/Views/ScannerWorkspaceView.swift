@@ -8,12 +8,15 @@ import SwiftUI
 
 struct ScannerWorkspaceView: View {
     @Bindable var viewModel: ScannerViewModel
+    let onOpenSettings: (SettingsSection) -> Void
+
     @FocusState private var isCIDRFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 12) {
+            VStack(spacing: 10) {
                 ScanControlHeader(
                     viewModel: viewModel,
                     isCIDRFocused: $isCIDRFocused,
@@ -25,7 +28,7 @@ struct ScannerWorkspaceView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.top, 12)
+            .padding(.top, 10)
             .padding(.bottom, 10)
 
             Divider()
@@ -42,6 +45,65 @@ struct ScannerWorkspaceView: View {
         }
         .modifier(ConditionalSearchableModifier(isEnabled: !viewModel.results.isEmpty, text: $viewModel.searchQuery))
         .navigationTitle("Ping Scanner")
+        #if os(iOS)
+            .navigationBarTitleDisplayMode(horizontalSizeClass == .compact ? .inline : .automatic)
+        #endif
+            .toolbar {
+                toolbarContent
+            }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        if !viewModel.displayedResults.isEmpty {
+            ToolbarItem(placement: .primaryAction) {
+                exportMenu
+            }
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    viewModel.clearResults()
+                } label: {
+                    Label("Clear", systemImage: "trash")
+                }
+                .help("Clear scan results")
+                .accessibilityIdentifier("toolbar.clear")
+            }
+        }
+
+        #if !os(macOS)
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    onOpenSettings(.general)
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                }
+                .accessibilityIdentifier("toolbar.settings")
+            }
+        #endif
+    }
+
+    private var exportMenu: some View {
+        Menu {
+            ShareLink(item: viewModel.csvExportString()) {
+                Label("Share CSV", systemImage: "square.and.arrow.up")
+            }
+            Button("Copy CSV", systemImage: "doc.on.doc") {
+                copyToPasteboard(viewModel.csvExportString())
+                viewModel.infoMessage = "Copied \(viewModel.displayedResults.count) rows as CSV."
+            }
+            Button("Copy JSON", systemImage: "curlybraces") {
+                if
+                    let data = try? viewModel.jsonExportData(),
+                    let text = String(data: data, encoding: .utf8)
+                {
+                    copyToPasteboard(text)
+                    viewModel.infoMessage = "Copied \(viewModel.displayedResults.count) rows as JSON."
+                }
+            }
+        } label: {
+            Label("Export", systemImage: "square.and.arrow.up")
+        }
+        .accessibilityIdentifier("toolbar.export")
     }
 
     @ViewBuilder
@@ -50,8 +112,6 @@ struct ScannerWorkspaceView: View {
             EmptyScannerState(
                 hasResults: !viewModel.results.isEmpty,
                 presets: viewModel.presets,
-                onScan: toggleScan,
-                onDetectSubnet: viewModel.detectLocalSubnet,
                 onSelectPreset: { preset in
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
                         viewModel.applyPreset(preset)
@@ -61,7 +121,8 @@ struct ScannerWorkspaceView: View {
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
                         viewModel.resetFilters()
                     }
-                }
+                },
+                onManagePresets: { onOpenSettings(.subnets) }
             )
             .padding()
         } else {
@@ -75,7 +136,7 @@ struct ScannerWorkspaceView: View {
             }
             .listStyle(.inset)
             #if os(iOS)
-                .contentMargins(.top, 4, for: .scrollContent)
+                .contentMargins(.top, 2, for: .scrollContent)
             #endif
                 .accessibilityIdentifier("results.list")
         }

@@ -5,54 +5,71 @@ struct ScanControlHeader: View {
     @Bindable var viewModel: ScannerViewModel
     let isCIDRFocused: FocusState<Bool>.Binding
     let onToggleScan: () -> Void
+    @State private var isTuningExpanded = false
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             if horizontalSizeClass == .compact {
-                compactActionRows
+                compactHeader
             } else {
-                regularActionRow
+                regularHeader
             }
-            tuningControls
             banners
             if viewModel.isScanning {
                 scanProgressBar
             }
         }
-        .padding(14)
+        .padding(12)
         .background {
             InputSurface(cornerRadius: 14)
         }
     }
 
-    private var regularActionRow: some View {
-        HStack(spacing: 10) {
-            cidrTextField
-            detectButton
-            presetsMenu
-            scanButton
+    private var regularHeader: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                cidrTextField
+                detectButton
+                presetsMenu
+                scanButton(fullWidth: false)
+            }
+            ScanTuningSteppers(viewModel: viewModel, fullWidth: false)
         }
     }
 
-    private var compactActionRows: some View {
+    private var compactHeader: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 cidrTextField
                 detectButton
                 presetsMenu
             }
-            Button(action: onToggleScan) {
-                Label(
-                    viewModel.isScanning ? "Cancel Scan" : "Scan Subnet",
-                    systemImage: viewModel.isScanning ? "stop.fill" : "play.fill"
-                )
-                .frame(maxWidth: .infinity)
+            HStack(spacing: 10) {
+                scanButton(fullWidth: true)
+                Button {
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) {
+                        isTuningExpanded.toggle()
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "slider.horizontal.3")
+                        Text("\(viewModel.maxConcurrentPings)× · \(shortTimeoutLabel)")
+                            .font(.caption.monospacedDigit().weight(.medium))
+                    }
+                    .padding(.vertical, 2)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .accessibilityLabel("Scan tuning: \(viewModel.maxConcurrentPings) concurrent, \(timeoutLabel)")
+                .accessibilityIdentifier("scanner.tuningToggle")
             }
-            .buttonStyle(.borderedProminent)
-            .tint(viewModel.isScanning ? .orange : .accentColor)
-            .controlSize(.large)
-            .accessibilityIdentifier("scanner.scanButton")
+            if isTuningExpanded {
+                ScanTuningSteppers(viewModel: viewModel, fullWidth: true)
+                    .padding(.top, 2)
+            }
         }
     }
 
@@ -106,65 +123,29 @@ struct ScanControlHeader: View {
         }
     }
 
-    private var scanButton: some View {
-        Button(action: onToggleScan) {
+    private func scanButton(fullWidth: Bool) -> some View {
+        let foreground: Color = viewModel.isScanning
+            ? Color.black.opacity(0.88)
+            : (colorScheme == .dark ? Color(red: 0.02, green: 0.11, blue: 0.13) : .white)
+
+        return Button(action: onToggleScan) {
             Label(
                 viewModel.isScanning ? "Cancel" : "Scan",
                 systemImage: viewModel.isScanning ? "stop.fill" : "play.fill"
             )
+            .fontWeight(.semibold)
+            .foregroundStyle(foreground)
+            .frame(maxWidth: fullWidth ? .infinity : nil)
         }
         .buttonStyle(.borderedProminent)
         .tint(viewModel.isScanning ? .orange : .accentColor)
-        .fixedSize()
+        .controlSize(fullWidth ? .large : .regular)
+        .fixedSize(horizontal: !fullWidth, vertical: false)
         .accessibilityIdentifier("scanner.scanButton")
     }
 
-    private var tuningControls: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 20) {
-                concurrencyStepper(fullWidth: false)
-                timeoutStepper(fullWidth: false)
-                Spacer(minLength: 0)
-            }
-            VStack(spacing: 8) {
-                concurrencyStepper(fullWidth: true)
-                timeoutStepper(fullWidth: true)
-            }
-        }
-    }
-
-    private func concurrencyStepper(fullWidth: Bool) -> some View {
-        Stepper(value: $viewModel.maxConcurrentPings, in: ScanConfiguration.concurrencyRange) {
-            HStack(spacing: 6) {
-                Text("Concurrency")
-                    .foregroundStyle(.secondary)
-                if fullWidth { Spacer(minLength: 4) }
-                Text(viewModel.maxConcurrentPings.formatted())
-                    .fontWeight(.semibold)
-                    .monospacedDigit()
-            }
-            .font(.subheadline)
-        }
-        .frame(maxWidth: fullWidth ? .infinity : nil)
-        .fixedSize(horizontal: !fullWidth, vertical: false)
-        .accessibilityIdentifier("scanner.concurrencyStepper")
-    }
-
-    private func timeoutStepper(fullWidth: Bool) -> some View {
-        Stepper(value: $viewModel.timeoutTenths, in: ScanConfiguration.timeoutTenthsRange) {
-            HStack(spacing: 6) {
-                Text("Timeout")
-                    .foregroundStyle(.secondary)
-                if fullWidth { Spacer(minLength: 4) }
-                Text(timeoutLabel)
-                    .fontWeight(.semibold)
-                    .monospacedDigit()
-            }
-            .font(.subheadline)
-        }
-        .frame(maxWidth: fullWidth ? .infinity : nil)
-        .fixedSize(horizontal: !fullWidth, vertical: false)
-        .accessibilityIdentifier("scanner.timeoutStepper")
+    private var shortTimeoutLabel: String {
+        String(format: "%.1fs", locale: Locale(identifier: "en_US_POSIX"), viewModel.timeout)
     }
 
     private var timeoutLabel: String {
