@@ -1,4 +1,21 @@
+# macOS & Xcode metadata
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.xcbkptlist
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
+
+# Build artifacts & coverage
+.build/
+.build-xcode/
+.build-release/
+DerivedData/
+*.profraw
+xcodebuild-*.txt
 
 # Local signing file — machine-wide, symlinked here; never commit it
 Local.xcconfig
 **/Local.xcconfig
+
+# Temporary QA / screenshot scratch
+.qa-tmp/

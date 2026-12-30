@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT_DIR"
+
+IOS_SIM="${IOS_SIM:-$("$ROOT_DIR/scripts/select-ios-sim.sh")}"
+
+if [[ -z "$IOS_SIM" ]]; then
+  echo "error: no available iPhone simulator found" >&2
+  exit 1
+fi
+
+IOS_DD="${IOS_DD:-/tmp/pingscanner-ios-dd}"
+MAC_DD="${MAC_DD:-/tmp/pingscanner-mac-dd}"
+
+echo "Building iOS test index ($IOS_SIM)..."
+xcodebuild build-for-testing \
+  -project PingScanner.xcodeproj \
+  -scheme PingScanner \
+  -destination "platform=iOS Simulator,name=$IOS_SIM" \
+  -derivedDataPath "$IOS_DD" \
+  COMPILER_INDEX_STORE_ENABLE="YES" \
+  -quiet
+
+echo "Building macOS test index..."
+xcodebuild build-for-testing \
+  -project PingScanner.xcodeproj \
+  -scheme PingScanner \
+  -destination 'platform=macOS' \
+  -derivedDataPath "$MAC_DD" \
+  COMPILER_INDEX_STORE_ENABLE="YES" \
+  -quiet
+
+TMP_CFG="$(mktemp /tmp/pingscanner-periphery.XXXXXX.yml)"
+TMP_PROJ="$(mktemp /tmp/pingscanner-periphery-proj.XXXXXX.json)"
+trap 'rm -f "$TMP_CFG" "$TMP_PROJ"' EXIT
+
+cat > "$TMP_CFG" <<'YAML'
+retain_public: true
+retain_codable_properties: true
+retain_assign_only_properties: true
+external_encodable_protocols:
+  - Swift.Codable
+  - Swift.Encodable
+  - Swift.Decodable
+report_exclude:
+  - "**/PingScannerTests/**"
+  - "**/PingScannerUITests/**"
+  - "**/PingScanner.xcodeproj/**"
+YAML
+
+cat > "$TMP_PROJ" <<JSON
+{
+  "indexstores": [
+    "$IOS_DD/Index.noindex/DataStore",
+    "$MAC_DD/Index.noindex/DataStore"
+  ],
+  "targets": {
+    "PingScanner": ["PingScanner"],
+    "PingScannerKit": ["Sources/PingScannerKit"]
+  },
+  "testTargets": [],
+  "plists": [],
+  "xibs": [],
+  "xcdatamodels": [],
+  "xcmappingmodels": []
+}
+JSON
+
+echo "Running Periphery scan..."
+periphery scan \
+  --config "$TMP_CFG" \
+  --generic-project-config "$TMP_PROJ" \
+  --skip-build

@@ -1,0 +1,4 @@
+# PingScanner — Items Requiring Human Action
+
+- **Mirror `SimplePingKit` publicly (optional for external builders):** `PingScanner.xcodeproj` currently resolves the `SimplePingKit` Swift package from the private-network Gitea instance. It is not yet mirrored on GitHub. Mirroring `SimplePingKit` to a public repository and updating the package URL will allow third-party contributors to build from scratch without LAN access.
+- **Live ICMP hardware verification:** Unattended QA verifies logic via unit tests, mutation checks, and deterministic synthetic fixtures (`--demo-fixtures`). Please run a live scan against your own local subnet on macOS (non-sandboxed raw ICMP) and on physical iOS/iPadOS devices (after accepting the Local Network permission prompt) to confirm live ICMP replies in your environment.

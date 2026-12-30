@@ -1,19 +1,29 @@
-// swift-tools-version:5.8
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
-    name: "ping-cli",
-    platforms: [.macOS(.v14)],
-    products: [
-        .executable(name: "ping-cli", targets: ["PingCLI"]),
+    name: "PingScannerKit",
+    defaultLocalization: "en",
+    platforms: [
+        .macOS(.v14),
+        .iOS(.v17),
+        .visionOS(.v1),
     ],
-    dependencies: [
-        .package(url: "http://orangepi:3000/vds/SimplePingKit.git", exact: "1.0.0"),
+    products: [
+        .library(
+            name: "PingScannerKit",
+            targets: ["PingScannerKit"]
+        ),
     ],
     targets: [
-        .executableTarget(
-            name: "PingCLI",
-            dependencies: ["SimplePingKit"]
+        .target(
+            name: "PingScannerKit",
+            path: "Sources/PingScannerKit"
+        ),
+        .testTarget(
+            name: "PingScannerKitTests",
+            dependencies: ["PingScannerKit"],
+            path: "Tests/PingScannerKitTests"
         ),
     ]
 )
