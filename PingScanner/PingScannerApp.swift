@@ -7,8 +7,13 @@ struct PingScannerApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(viewModel: viewModel)
-                .frame(minWidth: 640, minHeight: 480)
+            #if os(macOS)
+                .frame(minWidth: 720, minHeight: 500)
+            #endif
         }
+        #if os(macOS)
+        .defaultSize(width: 1020, height: 680)
+        #endif
         .commands {
             ScannerCommands(viewModel: viewModel)
         }

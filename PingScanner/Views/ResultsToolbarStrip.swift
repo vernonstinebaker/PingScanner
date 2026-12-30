@@ -33,7 +33,7 @@ struct ResultsToolbarStrip: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .frame(maxWidth: 360)
+        .frame(maxWidth: 420)
         .accessibilityLabel("Filter hosts by status")
         .accessibilityIdentifier("results.statusFilter")
     }
@@ -41,7 +41,10 @@ struct ResultsToolbarStrip: View {
     private var noResponseToggle: some View {
         Toggle("No response", isOn: $viewModel.showNoResponseHosts)
             .toggleStyle(.switch)
+        #if os(macOS)
             .controlSize(.small)
+        #endif
+            .font(.subheadline)
             .fixedSize()
             .accessibilityLabel("Show hosts with no response")
             .accessibilityIdentifier("results.noResponseToggle")

@@ -23,11 +23,29 @@ struct EmptyScannerState: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ContentUnavailableView {
-                Label("Ready to Scan", systemImage: "dot.radiowaves.left.and.right")
+                VStack(spacing: 14) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.accentColor.opacity(0.10))
+                            .frame(width: 78, height: 78)
+                        Circle()
+                            .stroke(Color.accentColor.opacity(0.22), lineWidth: 1.5)
+                            .frame(width: 78, height: 78)
+                        Image(systemName: "dot.radiowaves.left.and.right")
+                            .font(.system(size: 32, weight: .semibold))
+                            .foregroundStyle(Color.accentColor)
+                    }
+                    .accessibilityHidden(true)
+
+                    Text("Ready to Scan")
+                        .font(.title2.weight(.semibold))
+                }
             } description: {
                 Text("Enter an IPv4 CIDR subnet or detect your local network to discover active hosts.")
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
             } actions: {
-                VStack(spacing: 12) {
+                VStack(spacing: 14) {
                     HStack(spacing: 10) {
                         Button(action: onScan) {
                             Label("Start Scan", systemImage: "play.fill")
@@ -46,23 +64,27 @@ struct EmptyScannerState: View {
                         presetChips
                     }
                 }
+                .padding(.top, 4)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
     private var presetChips: some View {
-        HStack(spacing: 8) {
-            ForEach(presets.prefix(3)) { preset in
-                Button {
-                    onSelectPreset(preset)
-                } label: {
-                    Text(preset.cidr)
-                        .font(.caption.monospaced())
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(presets.prefix(3)) { preset in
+                    Button {
+                        onSelectPreset(preset)
+                    } label: {
+                        Text(preset.cidr)
+                            .font(.caption.monospaced())
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
             }
+            .padding(.horizontal, 4)
         }
     }
 }

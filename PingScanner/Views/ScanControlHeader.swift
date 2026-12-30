@@ -5,123 +5,165 @@ struct ScanControlHeader: View {
     @Bindable var viewModel: ScannerViewModel
     let isCIDRFocused: FocusState<Bool>.Binding
     let onToggleScan: () -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            cidrActionRow
+            if horizontalSizeClass == .compact {
+                compactActionRows
+            } else {
+                regularActionRow
+            }
             tuningControls
             banners
             if viewModel.isScanning {
                 scanProgressBar
             }
         }
-        .padding(16)
+        .padding(14)
         .background {
             InputSurface(cornerRadius: 14)
         }
     }
 
-    private var cidrActionRow: some View {
+    private var regularActionRow: some View {
         HStack(spacing: 10) {
-            TextField("CIDR (e.g. 192.0.2.0/24)", text: $viewModel.cidrInput)
-                .textFieldStyle(.roundedBorder)
-                .font(.body.monospaced())
-                .focused(isCIDRFocused)
-                .submitLabel(.go)
-                .onSubmit {
-                    if !viewModel.isScanning { onToggleScan() }
-                }
-            #if os(iOS)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .keyboardType(.numbersAndPunctuation)
-            #endif
-                .accessibilityIdentifier("scanner.cidrField")
-                .accessibilityLabel("CIDR Subnet")
+            cidrTextField
+            detectButton
+            presetsMenu
+            scanButton
+        }
+    }
 
-            Button(action: viewModel.detectLocalSubnet) {
-                Image(systemName: "location.circle")
-                    .font(.body.weight(.medium))
+    private var compactActionRows: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                cidrTextField
+                detectButton
+                presetsMenu
             }
-            .buttonStyle(.bordered)
-            .help("Detect active local IPv4 subnet")
-            .accessibilityLabel("Detect Local Subnet")
-            .accessibilityIdentifier("scanner.detectSubnet")
-
-            if !viewModel.presets.isEmpty {
-                Menu {
-                    ForEach(viewModel.presets) { preset in
-                        Button {
-                            viewModel.applyPreset(preset)
-                        } label: {
-                            Text("\(preset.name) — \(preset.cidr)")
-                        }
-                    }
-                } label: {
-                    Image(systemName: "bookmark")
-                }
-                .menuStyle(.borderlessButton)
-                .frame(width: 28, height: 28)
-                .help("Load saved subnet preset")
-                .accessibilityLabel("Saved Subnet Presets")
-                .accessibilityIdentifier("scanner.presetsMenu")
-            }
-
             Button(action: onToggleScan) {
                 Label(
-                    viewModel.isScanning ? "Cancel" : "Scan",
+                    viewModel.isScanning ? "Cancel Scan" : "Scan Subnet",
                     systemImage: viewModel.isScanning ? "stop.fill" : "play.fill"
                 )
+                .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .tint(viewModel.isScanning ? .orange : .accentColor)
-            .fixedSize()
+            .controlSize(.large)
             .accessibilityIdentifier("scanner.scanButton")
         }
+    }
+
+    private var cidrTextField: some View {
+        TextField("CIDR (e.g. 192.0.2.0/24)", text: $viewModel.cidrInput)
+            .textFieldStyle(.roundedBorder)
+            .font(.body.monospaced())
+            .focused(isCIDRFocused)
+            .submitLabel(.go)
+            .onSubmit {
+                if !viewModel.isScanning { onToggleScan() }
+            }
+        #if os(iOS)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .keyboardType(.numbersAndPunctuation)
+        #endif
+            .accessibilityIdentifier("scanner.cidrField")
+            .accessibilityLabel("CIDR Subnet")
+    }
+
+    private var detectButton: some View {
+        Button(action: viewModel.detectLocalSubnet) {
+            Image(systemName: "location.circle")
+                .font(.body.weight(.medium))
+        }
+        .buttonStyle(.bordered)
+        .help("Detect active local IPv4 subnet")
+        .accessibilityLabel("Detect Local Subnet")
+        .accessibilityIdentifier("scanner.detectSubnet")
+    }
+
+    @ViewBuilder
+    private var presetsMenu: some View {
+        if !viewModel.presets.isEmpty {
+            Menu {
+                ForEach(viewModel.presets) { preset in
+                    Button {
+                        viewModel.applyPreset(preset)
+                    } label: {
+                        Text("\(preset.name) — \(preset.cidr)")
+                    }
+                }
+            } label: {
+                Image(systemName: "bookmark")
+            }
+            .buttonStyle(.bordered)
+            .help("Load saved subnet preset")
+            .accessibilityLabel("Saved Subnet Presets")
+            .accessibilityIdentifier("scanner.presetsMenu")
+        }
+    }
+
+    private var scanButton: some View {
+        Button(action: onToggleScan) {
+            Label(
+                viewModel.isScanning ? "Cancel" : "Scan",
+                systemImage: viewModel.isScanning ? "stop.fill" : "play.fill"
+            )
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(viewModel.isScanning ? .orange : .accentColor)
+        .fixedSize()
+        .accessibilityIdentifier("scanner.scanButton")
     }
 
     private var tuningControls: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 20) {
-                concurrencyStepper
-                timeoutStepper
+                concurrencyStepper(fullWidth: false)
+                timeoutStepper(fullWidth: false)
                 Spacer(minLength: 0)
             }
-            VStack(alignment: .leading, spacing: 8) {
-                concurrencyStepper
-                timeoutStepper
+            VStack(spacing: 8) {
+                concurrencyStepper(fullWidth: true)
+                timeoutStepper(fullWidth: true)
             }
         }
     }
 
-    private var concurrencyStepper: some View {
+    private func concurrencyStepper(fullWidth: Bool) -> some View {
         Stepper(value: $viewModel.maxConcurrentPings, in: ScanConfiguration.concurrencyRange) {
             HStack(spacing: 6) {
                 Text("Concurrency")
                     .foregroundStyle(.secondary)
+                if fullWidth { Spacer(minLength: 4) }
                 Text(viewModel.maxConcurrentPings.formatted())
                     .fontWeight(.semibold)
                     .monospacedDigit()
             }
             .font(.subheadline)
         }
-        .fixedSize()
+        .frame(maxWidth: fullWidth ? .infinity : nil)
+        .fixedSize(horizontal: !fullWidth, vertical: false)
         .accessibilityIdentifier("scanner.concurrencyStepper")
     }
 
-    private var timeoutStepper: some View {
+    private func timeoutStepper(fullWidth: Bool) -> some View {
         Stepper(value: $viewModel.timeoutTenths, in: ScanConfiguration.timeoutTenthsRange) {
             HStack(spacing: 6) {
                 Text("Timeout")
                     .foregroundStyle(.secondary)
+                if fullWidth { Spacer(minLength: 4) }
                 Text(timeoutLabel)
                     .fontWeight(.semibold)
                     .monospacedDigit()
             }
             .font(.subheadline)
         }
-        .fixedSize()
+        .frame(maxWidth: fullWidth ? .infinity : nil)
+        .fixedSize(horizontal: !fullWidth, vertical: false)
         .accessibilityIdentifier("scanner.timeoutStepper")
     }
 
@@ -132,39 +174,21 @@ struct ScanControlHeader: View {
     @ViewBuilder
     private var banners: some View {
         if let message = viewModel.errorMessage {
-            bannerRow(text: message, symbol: "exclamationmark.triangle.fill", color: .red)
-                .accessibilityIdentifier("scanner.errorBanner")
+            StatusBannerRow(
+                text: message,
+                symbol: "exclamationmark.triangle.fill",
+                color: .red,
+                onDismiss: viewModel.dismissBanner
+            )
+            .accessibilityIdentifier("scanner.errorBanner")
         } else if let info = viewModel.infoMessage {
-            bannerRow(text: info, symbol: "info.circle.fill", color: .accentColor)
-                .accessibilityIdentifier("scanner.infoBanner")
-        }
-    }
-
-    private func bannerRow(text: String, symbol: String, color: Color) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol)
-                .foregroundStyle(color)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(.caption)
-                .foregroundStyle(.primary)
-            Spacer(minLength: 4)
-            Button {
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) {
-                    viewModel.dismissBanner()
-                }
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(.tertiary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Dismiss message")
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(color.opacity(0.10))
+            StatusBannerRow(
+                text: info,
+                symbol: "info.circle.fill",
+                color: .accentColor,
+                onDismiss: viewModel.dismissBanner
+            )
+            .accessibilityIdentifier("scanner.infoBanner")
         }
     }
 

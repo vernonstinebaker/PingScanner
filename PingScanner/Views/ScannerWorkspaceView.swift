@@ -40,7 +40,7 @@ struct ScannerWorkspaceView: View {
                 )
             }
         }
-        .searchable(text: $viewModel.searchQuery, prompt: "Filter by IP or status")
+        .modifier(ConditionalSearchableModifier(isEnabled: !viewModel.results.isEmpty, text: $viewModel.searchQuery))
         .navigationTitle("Ping Scanner")
     }
 
@@ -74,7 +74,10 @@ struct ScannerWorkspaceView: View {
                 )
             }
             .listStyle(.inset)
-            .accessibilityIdentifier("results.list")
+            #if os(iOS)
+                .contentMargins(.top, 4, for: .scrollContent)
+            #endif
+                .accessibilityIdentifier("results.list")
         }
     }
 
